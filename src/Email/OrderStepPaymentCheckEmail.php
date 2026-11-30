@@ -8,5 +8,5 @@ use Sunnysideup\Ecommerce\Email\OrderEmail;
 
 class OrderStepPaymentCheckEmail extends OrderEmail
 {
-    protected $ss_template = OrderStepPaymentCheck_Email::class;
+    protected $ss_template = 'OrderStepPaymentCheck_Email';
 }
