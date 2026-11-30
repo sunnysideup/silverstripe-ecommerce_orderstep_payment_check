@@ -93,34 +93,30 @@ class OrderStepPaymentCheck extends OrderStep implements OrderStepInterface
         if ($order->IsPaid()) {
             return true;
         }
-
         //if the order has expired then cancel it ...
         if ($this->isExpiredPaymentCheckStep($order)) {
             //cancel order ....
             if ($this->Config()->get('verbose')) {
                 DB::alteration_message(' - Time to send payment reminder is expired ... archive email');
             }
-
             // cancel as admin ...
             $member = EcommerceRole::get_default_shop_admin_user();
-            if (! ($member && $member->exists())) {
+            if (!$member || !$member->exists()) {
                 $member = $order->Member();
             }
-
             $order->Cancel(
                 $member,
                 _t('OrderStep.CANCELLED_DUE_TO_NON_PAYMENT', 'Cancelled due to non-payment')
             );
-
             return true;
         }
+
         //do we send at all?
-        elseif ($this->SendPaymentCheckEmail) {
+        if ($this->SendPaymentCheckEmail) {
             //we can not send emails for pending payments, because pending payments can not be paid for ...
             if ($order->PaymentIsPending()) {
                 return false;
             }
-
             //is now the right time to send?
             if ($this->isReadyToGo($order)) {
                 $subject = $this->EmailSubject;
@@ -153,7 +149,8 @@ class OrderStepPaymentCheck extends OrderStep implements OrderStepInterface
 
                 return false;
             }
-        } else {
+        }
+        else {
             return true;
         }
     }
@@ -176,13 +173,11 @@ class OrderStepPaymentCheck extends OrderStep implements OrderStepInterface
             }
 
             return parent::nextStep($order);
-        } else {
-            if ($this->Config()->get('verbose')) {
-                DB::alteration_message(' - no next step: has not been sent');
-            }
-
-            return null;
         }
+        if ($this->Config()->get('verbose')) {
+            DB::alteration_message(' - no next step: has not been sent');
+        }
+        return null;
     }
 
     /**
@@ -227,14 +222,12 @@ class OrderStepPaymentCheck extends OrderStep implements OrderStepInterface
                 }
 
                 return $startSendingTS <= $nowTS;
-            } else {
-                user_error('can not find order log for ' . $order->ID);
-                return false;
             }
-        } else {
-            //send immediately
-            return true;
+            user_error('can not find order log for ' . $order->ID);
+            return false;
         }
+        //send immediately
+        return true;
     }
 
     /**
@@ -251,13 +244,11 @@ class OrderStepPaymentCheck extends OrderStep implements OrderStepInterface
                 $stopSendingTS = strtotime('+' . $this->MaxDays . ' days', $createdTS);
 
                 return $stopSendingTS < $nowTS;
-            } else {
-                user_error('can not find order log for ' . $order->ID);
-                return false;
             }
-        } else {
-            return true;
+            user_error('can not find order log for ' . $order->ID);
+            return false;
         }
+        return true;
     }
 
     #[Override]
