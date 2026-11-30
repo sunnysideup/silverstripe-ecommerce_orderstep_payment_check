@@ -80,7 +80,7 @@ class OrderStepPaymentCheck extends OrderStep implements OrderStepInterface
     {
         //make sure we can send emails at all.
         if ($this->SendPaymentCheckEmail) {
-            return Config::modify()->update(OrderStep::class, 'number_of_days_to_send_update_email', $this->MaxDays);
+            Config::modify()->set(OrderStep::class, 'number_of_days_to_send_update_email', $this->MaxDays);
         }
 
         return true;
