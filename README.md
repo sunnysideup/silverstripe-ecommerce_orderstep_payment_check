@@ -8,13 +8,41 @@
 [![Monthly Downloads](https://poser.pugx.org/sunnysideup/ecommerce_orderstep_payment_check/d/monthly)](https://packagist.org/packages/sunnysideup/ecommerce_orderstep_payment_check)
 
 
-## Documentation
+## TL;DR
 
+### silverstripe Send Payment Reminder
 
+Adds an orderstep to e-commerce where non-paid orders are followed up.  In that email, you can ask the customer to
 
- * [Developer Docs](docs/en/INDEX.md)
- * [User Guide](docs/en/userguide.md)
- * [API Docs](http://docs.ssmods.com/sunnysideup/ecommerce_orderstep_payment_check/classes.xhtml)
+a. cancel the order
+b. pay for it
+
+### Installation
+
+Please install in `app/_config/ecommerce.yml` as follows:
+
+```yml
+
+OrderStep:
+  order_steps_to_include:
+    # more steps here ...
+    stepX: OrderStepPaymentCheck
+    # more steps here ...
+
+```
+X is the step number.
+
+Note that this step replaces the `OrderStep_Paid` in most cases.  After that you will need to run a `dev/build?flush` and delete any Ordersteps that can be deleted (see: `http://app.co.nz/admin/shop/OrderStep`).
+
+After the flush you may also need to manually remove the 'Paid' step from the Order Step Settings.
+
+### email template
+
+In your template `OrderStepPaymentCheck_Email`, you want to add a $Order.RetrieveLink.  
+
+### CMS Settings
+
+You also want to make sure that customer can cancel and can pay if the order has not been paid yet (see: `http://app.co.nz/admin/shop/OrderStep`).
 
 
 ## Requirements
